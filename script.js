@@ -49,12 +49,15 @@ const state = {
 function startOnboarding(provider) {
   document.getElementById("auth-step-1").classList.add("hidden");
   document.getElementById("auth-step-2").classList.remove("hidden");
-  document.getElementById("username-status").textContent = `Signed in via ${provider}. Pick your unique username.`;
+  document.getElementById("username-status").textContent = "Signed in via " + provider + ". Pick your unique username.";
 }
 
 function sendOTP() {
   const phone = document.getElementById("phone-input").value.trim();
-  if (!phone) return alert("Enter your phone number first.");
+  if (!phone) {
+    alert("Enter your phone number first.");
+    return;
+  }
   document.getElementById("otp-box").classList.remove("hidden");
   alert("OTP sent! (Demo code: 123456)");
 }
@@ -80,10 +83,10 @@ function validateUsername() {
     status.textContent = "Only letters, numbers, dots (.) and underscores (_) allowed—no spaces.";
     btn.disabled = true;
   } else if (state.takenUsernames.includes(raw)) {
-    status.textContent = `@${raw} is already taken. Try another or roll the dice!`;
+    status.textContent = "@" + raw + " is already taken. Try another or roll the dice!";
     btn.disabled = true;
   } else {
-    status.textContent = `@${raw} is available!`;
+    status.textContent = "@" + raw + " is available!";
     btn.disabled = false;
   }
 }
@@ -97,7 +100,7 @@ function rollUsername() {
     const p = prefixes[Math.floor(Math.random() * prefixes.length)];
     const s = suffixes[Math.floor(Math.random() * suffixes.length)];
     const sep = seps[Math.floor(Math.random() * seps.length)];
-    candidate = `${p}${sep}${s}${Math.floor(Math.random() * 90 + 10)}`;
+    candidate = p + sep + s + Math.floor(Math.random() * 90 + 10);
   } while (state.takenUsernames.includes(candidate));
 
   document.getElementById("username-input").value = candidate;
@@ -156,20 +159,21 @@ function openCreatorChoice() {
 
 function selectCreateType(type) {
   state.draftCreation.type = type;
-  document.getElementById("creator-step-title").textContent = `New ${type}`;
+  document.getElementById("creator-step-title").textContent = "New " + type;
   goCreatorStep(1);
 }
 
 function goCreatorStep(step) {
   document.querySelectorAll(".creator-step").forEach(s => s.classList.add("hidden"));
-  document.getElementById(`creator-step-${step}`).classList.remove("hidden");
+  const target = document.getElementById("creator-step-" + step);
+  if (target) target.classList.remove("hidden");
 }
 
 function handleMediaSelect(e) {
   const file = e.target.files[0];
   if (file) {
     state.draftCreation.mediaName = file.name;
-    document.getElementById("selected-media-name").textContent = `Selected: ${file.name}`;
+    document.getElementById("selected-media-name").textContent = "Selected: " + file.name;
   }
 }
 
@@ -177,7 +181,7 @@ function handleCoverSelect(e) {
   const file = e.target.files[0];
   if (file) {
     state.draftCreation.coverUrl = URL.createObjectURL(file);
-    document.getElementById("cover-label").textContent = `Cover: ${file.name}`;
+    document.getElementById("cover-label").textContent = "Cover: " + file.name;
   }
 }
 
@@ -191,7 +195,7 @@ function publishCreation() {
   const collabEl = document.getElementById("creator-collab");
   const linkEl = document.getElementById("creator-link");
 
-  const title = (titleEl ? titleEl.value.trim() : "") || `${state.currentUser.username}'s ${state.draftCreation.type}`;
+  const title = (titleEl ? titleEl.value.trim() : "") || (state.currentUser.username + "'s " + state.draftCreation.type);
   const music = musicEl ? musicEl.value.trim() : "";
   const collab = collabEl ? collabEl.value.trim().replace("@", "") : "";
   const link = linkEl ? linkEl.value.trim() : "";
@@ -205,17 +209,17 @@ function publishCreation() {
       youFollow: true,
       joined: "Today",
       nickname: "You",
-      story: `${title} ${music ? "🎵 " + music : ""}`
+      story: title + (music ? " 🎵 " + music : "")
     });
   } else {
     state.posts.unshift({
-      title,
+      title: title,
       author: state.currentUser.username,
       views: "1",
-      music,
+      music: music,
       cover: state.draftCreation.coverUrl || "https://unsplash.com",
-      link,
-      collab
+      link: link,
+      collab: collab
     });
   }
 
@@ -271,7 +275,3 @@ function handleExploreAction(id) {
       }, 1500);
     }
     renderExplore();
-    renderInbox();
-  }
-}
-
