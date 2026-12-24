@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHANTHOM | Glockfahm</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cloudflare.com" />
+</head>
+<body>
+
+  <!-- ==================== AUTH / LOGIN GATE ==================== -->
+  <section id="auth-screen" class="screen active">
+    <div class="auth-card">
+      <div class="dolphin-badge">
+        <!-- Custom Jumping Dolphin SVG Icon -->
+        <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 42c6-14 22-24 38-18 4 1.5 6 5 4 8-3 4-9 3-13 2-5 6-14 11-23 11-3 0-5-1-6-3z"/>
+          <path d="M28 21l-3-8 8 4"/>
+          <path d="M12 42l-5 5M12 42l-6-2"/>
+          <path d="M8 52c8-3 16 3 24 0s16 3 24 0" stroke="#7dd3fc" stroke-width="2"/>
+        </svg>
+      </div>
+      <h1>PHANTHOM</h1>
+      <p class="subtitle">Creators united. Built by <strong>glockfahm</strong> &bull; CEO <strong>volt-x</strong></p>
+
+      <div id="auth-step-1">
+        <div class="auth-buttons">
+          <button class="auth-btn" onclick="startOnboarding('Google')"><i class="fa-brands fa-google"></i> Continue with Google</button>
+          <button class="auth-btn" onclick="startOnboarding('Facebook')"><i class="fa-brands fa-facebook"></i> Continue with Facebook</button>
+          <button class="auth-btn" onclick="startOnboarding('Email')"><i class="fa-solid fa-envelope"></i> Continue with Email</button>
+        </div>
+
+        <div class="divider"><span>OR PHONE OTP</span></div>
+
+        <div class="phone-group">
+          <input type="tel" id="phone-input" placeholder="+254 700 000000" />
+          <button class="primary-btn" onclick="sendOTP()">Send OTP</button>
+        </div>
+        <div id="otp-box" class="hidden">
+          <input type="text" id="otp-input" maxlength="6" placeholder="Enter 6-digit OTP (try 123456)" />
+          <button class="primary-btn full" onclick="verifyOTP()">Verify OTP</button>
+        </div>
+      </div>
+
+      <div id="auth-step-2" class="hidden">
+        <h3>Create Your Username</h3>
+        <p class="hint">No spaces. Letters, numbers, dots (<code>.</code>) or underscores (<code>_</code>) only.</p>
+        <div class="username-row">
+          <input type="text" id="username-input" placeholder="e.g. tuff_vamp" oninput="validateUsername()" />
+          <button class="dice-btn" title="Roll random username" onclick="rollUsername()"><i class="fa-solid fa-dice"></i></button>
+        </div>
+        <p id="username-status" class="status-msg"></p>
+        <button id="enter-app-btn" class="primary-btn full" disabled onclick="completeLogin()">Enter PHANTHOM</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden">
+
+    <!-- ---------- 1. HOME PAGE ---------- -->
+    <section id="view-home" class="app-view active">
+      <header class="top-bar">
+        <button class="icon-btn" title="Create Post or Story" onclick="openCreatorChoice()">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+        <div class="brand-center">
+          <svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="#38bdf8" stroke-width="4">
+            <path d="M12 42c6-14 22-24 38-18 4 1.5 6 5 4 8-3 4-9 3-13 2-5 6-14 11-23 11-3 0-5-1-6-3z"/>
+            <path d="M28 21l-3-8 8 4"/>
+          </svg>
+          <span>PHANTHOM</span>
+        </div>
+        <button class="icon-btn" title="Home Settings" onclick="openModal('modal-home-settings')">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+      </header>
+
+      <div id="home-feed-grid" class="post-grid"></div>
+    </section>
+
+    <!-- ---------- 2. EXPLORE PAGE ---------- -->
+    <section id="view-explore" class="app-view">
+      <header class="top-bar">
+        <div style="width:36px"></div>
+        <span class="page-title">EXPLORE</span>
+        <button class="icon-btn" title="Explore Settings" onclick="openModal('modal-explore-settings')">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+      </header>
+
+      <div class="futuristic-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="explore-search" placeholder="Search creators by username..." oninput="renderExplore()" />
+      </div>
+
+      <h4 class="section-label">Suggested Creators</h4>
+      <div id="explore-list" class="user-list"></div>
+    </section>
+
+    <!-- ---------- 3. INBOX PAGE ---------- -->
+    <section id="view-inbox" class="app-view">
+      <header class="top-bar">
+        <span class="page-title">INBOX</span>
+        <button class="requests-pill" onclick="openModal('modal-requests')">
+          Requests <span id="requests-red-dot" class="red-dot"></span>
+        </button>
+      </header>
+
+      <!-- Active Stories Row -->
+      <div class="stories-strip" id="stories-strip"></div>
+
+      <!-- Search Followed Users -->
+      <div class="futuristic-search-wrap compact">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="inbox-search" placeholder="Search people you follow..." oninput="renderInbox()" />
+      </div>
+
+      <div id="inbox-chat-list" class="user-list"></div>
+    </section>
+
+    <!-- ---------- 4. PROFILE PAGE ---------- -->
+    <section id="view-profile" class="app-view">
+      <header class="top-bar">
+        <button class="icon-btn" title="Edit Profile & Verification" onclick="openModal('modal-profile-menu')">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+        <span class="page-title" id="profile-top-username">@creator</span>
+        <button class="icon-btn" title="Settings" onclick="openModal('modal-settings-root')">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </header>
+
+      <div class="profile-header">
+        <div class="avatar-lg" id="profile-avatar-display"><i class="fa-solid fa-user"></i></div>
+        <div class="profile-name-row">
+          <h2 id="profile-display-name">volt-x</h2>
+          <span id="profile-badge-display"></span>
+        </div>
+        <p id="profile-bio-display" class="bio-text">Building the future of creator collaboration on @phanthom.</p>
+        <div id="profile-links-display" class="social-links-row"></div>
+
+        <div class="stats-bar">
+          <div><strong id="stat-posts">0</strong><span>Posts</span></div>
+          <div><strong id="stat-followers">128</strong><span>Followers</span></div>
+          <div><strong id="stat-following">64</strong><span>Following</span></div>
+        </div>
+      </div>
+
+      <h4 class="section-label">Your Posts</h4>
+      <div id="profile-posts-grid" class="post-grid"></div>
+    </section>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="view-home" onclick="switchTab('view-home', this)">
+        <i class="fa-solid fa-house"></i>
+      </button>
+      <button class="nav-item" data-target="view-explore" onclick="switchTab('view-explore', this)">
+        <i class="fa-solid fa-compass"></i>
+      </button>
+      <button class="nav-item" data-target="view-inbox" onclick="switchTab('view-inbox', this)">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+      <button class="nav-item" data-target="view-profile" onclick="switchTab('view-profile', this)">
+        <span id="nav-profile-icon"><i class="fa-regular fa-circle-user"></i></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 1-TO-1 CHAT ROOM VIEW ==================== -->
+  <section id="chat-room" class="full-overlay hidden">
+    <header class="top-bar">
+      <button class="icon-btn" onclick="closeChatRoom()"><i class="fa-solid fa-arrow-left"></i></button>
+      <div class="chat-peer-header" onclick="openMessageSettings()">
+        <div class="avatar-sm" id="chat-peer-avatar"></div>
+        <div>
+          <strong id="chat-peer-name">Creator</strong>
+          <small id="chat-peer-status">Active now</small>
+        </div>
+      </div>
+      <div class="call-actions">
+        <button class="icon-btn" title="Audio Call" onclick="startCall('Audio')"><i class="fa-solid fa-phone"></i></button>
+        <button class="icon-btn" title="Video Call" onclick="startCall('Video')"><i class="fa-solid fa-video"></i></button>
+      </div>
+    </header>
+
+    <div id="chat-messages-area" class="chat-body"></div>
+
+    <div class="chat-composer">
+      <label class="icon-btn" title="Gallery / Files">
+        <i class="fa-solid fa-photo-film"></i>
+        <input type="file" hidden accept="image/*,video/*,.pdf,.zip" onchange="sendFileAttachment(event)" />
+      </label>
+      <button class="icon-btn" title="Send GIF" onclick="sendQuickGIF()">GIF</button>
+      <button class="icon-btn" id="mic-btn" title="Record Voice" onclick="toggleVoiceRecord()"><i class="fa-solid fa-microphone"></i></button>
+      <input type="text" id="chat-text-input" placeholder="Message..." onkeypress="if(event.key==='Enter') sendChatMessage()" />
+      <button class="send-btn" onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </section>
+
+  <!-- ==================== CREATOR WIZARD MODAL ==================== -->
+  <div id="modal-creator" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-top">
+        <button class="cancel-btn" onclick="closeCreator()">Cancel</button>
+        <span id="creator-step-title">Create</span>
+        <span style="width:48px"></span>
+      </div>
+
+      <!-- Step 0: Choose Story vs Post -->
+      <div id="creator-step-0" class="creator-step">
+        <p class="hint">What would you like to share with PHANTHOM?</p>
+        <div class="choice-cards">
